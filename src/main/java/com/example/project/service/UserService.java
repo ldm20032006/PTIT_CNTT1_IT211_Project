@@ -20,13 +20,14 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(
+        //ktra email tồn tại
+        if (userRepository    .existsByEmail(
                 request.getEmail())) {
 
             throw new RuntimeException(
                     "Email already exists");
         }
-
+        // Tạo mới user
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
@@ -35,11 +36,11 @@ public class UserService {
                 .active(true)
                 .build();
 
-        userRepository.save(user);
+        userRepository.save(user); // Lưu vào db
 
-        return UserResponse.from(user);
+        return UserResponse.from(user);// Trả về response
     }
-
+// Lấy danh sách user có phân trang
     public Page<UserResponse> getAllUsers(
             int page,
             int size){
@@ -48,16 +49,13 @@ public class UserService {
                 .findAll(PageRequest.of(page,size))
                 .map(UserResponse::from);
     }
-
+// Tìm kiếm user theo tên
     public List<UserResponse> searchUser(
             String keyword){
 
-        return userRepository.findAll()
+        return userRepository
+                .findByFullNameContainingIgnoreCase(keyword)// Tìm kiếm theo tên, không phân biệt hoa thường
                 .stream()
-                .filter(user ->
-                        user.getFullName()
-                                .toLowerCase()
-                                .contains(keyword.toLowerCase()))
                 .map(UserResponse::from)
                 .toList();
     }
@@ -68,8 +66,8 @@ public class UserService {
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
-        user.setActive(false);
+        user.setActive(false); //vô hiệu hoá user
 
-        userRepository.save(user);
+        userRepository.save(user);// Cập nhật lại db
     }
 }

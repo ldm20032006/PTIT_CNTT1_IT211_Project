@@ -16,24 +16,24 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class EnrollmentService {
-
+    // Truy cập db
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentRepository enrollmentRepository;
 
     public EnrollmentResponse enroll(
             EnrollmentRequest request){
-
+//Tìm kiếm sinh viên
         User student =
                 userRepository.findById(
                                 request.getStudentId())
                         .orElseThrow();
-
+//Tìm kiếm khóa học
         Course course =
                 courseRepository.findById(
                                 request.getCourseId())
                         .orElseThrow();
-
+// Kiểm tra dki trùng
         if(enrollmentRepository
                 .existsByStudentAndCourse(
                         student,
@@ -42,7 +42,7 @@ public class EnrollmentService {
             throw new RuntimeException(
                     "Already enrolled");
         }
-
+// Tạo mới enrollment
         Enrollment enrollment =
                 Enrollment.builder()
                         .student(student)
@@ -50,10 +50,10 @@ public class EnrollmentService {
                         .enrolledAt(
                                 LocalDateTime.now())
                         .build();
-
+// Lưu vào db
         enrollmentRepository.save(
                 enrollment);
-
+// Trả về response
         return EnrollmentResponse
                 .from(enrollment);
     }
