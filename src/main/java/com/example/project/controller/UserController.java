@@ -1,5 +1,6 @@
 package com.example.project.controller;
 
+import com.example.project.dto.request.ChangePasswordRequest;
 import com.example.project.dto.response.UserResponse;
 import com.example.project.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -38,4 +39,14 @@ public class UserController {
 
         return "Delete success";
     }
+
+    @PostMapping("/change-password")
+    public String changePassword(
+            @RequestBody ChangePasswordRequest request){
+
+        userService.changePassword(request);
+
+        return "Password changed";
+    }
+
 }

@@ -1,5 +1,6 @@
 package com.example.project.service;
 
+import com.example.project.dto.request.ChangePasswordRequest;
 import com.example.project.dto.request.RegisterRequest;
 import com.example.project.dto.response.UserResponse;
 import com.example.project.entity.User;
@@ -64,10 +65,33 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new RuntimeException("User not found"));// Tìm kiếm user theo id
 
         user.setActive(false); //vô hiệu hoá user
 
         userRepository.save(user);// Cập nhật lại db
+    }
+
+    public void changePassword(
+            ChangePasswordRequest request){
+
+        User user = userRepository
+                .findById(request.getUserId())
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));// Tìm kiếm user theo id
+
+        if(!passwordEncoder.matches(
+                request.getOldPassword(),
+                user.getPassword())){
+
+            throw new RuntimeException(
+                    "Old password incorrect");// Kiểm tra mật khẩu cũ có đúng không
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(
+                        request.getNewPassword()));
+
+        userRepository.save(user);
     }
 }

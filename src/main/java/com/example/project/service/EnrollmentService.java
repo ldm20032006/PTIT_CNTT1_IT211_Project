@@ -23,17 +23,17 @@ public class EnrollmentService {
 
     public EnrollmentResponse enroll(
             EnrollmentRequest request){
-//Tìm kiếm sinh viên
+        //Tìm kiếm sinh viên
         User student =
                 userRepository.findById(
                                 request.getStudentId())
                         .orElseThrow();
-//Tìm kiếm khóa học
+        //Tìm kiếm khóa học
         Course course =
                 courseRepository.findById(
                                 request.getCourseId())
                         .orElseThrow();
-// Kiểm tra dki trùng
+        // Kiểm tra dki trùng
         if(enrollmentRepository
                 .existsByStudentAndCourse(
                         student,
