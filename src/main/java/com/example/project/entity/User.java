@@ -28,4 +28,8 @@ public class User {
     private Role role;
 
     private Boolean active;
+
+    private String resetPasswordToken;
+
+    private java.time.LocalDateTime resetPasswordTokenExpiry;
 }

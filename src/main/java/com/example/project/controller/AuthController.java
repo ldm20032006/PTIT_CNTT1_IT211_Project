@@ -1,7 +1,9 @@
 package com.example.project.controller;
 
 import com.example.project.dto.request.LoginRequest;
+import com.example.project.dto.request.ForgotPasswordRequest;
 import com.example.project.dto.request.RegisterRequest;
+import com.example.project.dto.request.ResetPasswordRequest;
 import com.example.project.dto.response.LoginResponse;
 import com.example.project.dto.response.UserResponse;
 import com.example.project.service.UserService;
@@ -59,5 +61,16 @@ public class AuthController {
         return ResponseEntity.ok(
                 authService.refreshToken(
                         request.getRefreshToken()));
+    }
+
+    @PostMapping("/forgot-password")
+    public String forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        return authService.forgotPassword(request.getEmail());
+    }
+
+    @PostMapping("/reset-password")
+    public String resetPassword(@RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return "Password reset successful";
     }
 }

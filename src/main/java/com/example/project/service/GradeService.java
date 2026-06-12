@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class GradeService {
-
     private final GradeRepository gradeRepository;
     private final SubmissionRepository submissionRepository;
 

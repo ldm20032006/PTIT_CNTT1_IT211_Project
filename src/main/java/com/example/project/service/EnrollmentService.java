@@ -4,6 +4,7 @@ import com.example.project.dto.request.EnrollmentRequest;
 import com.example.project.dto.response.EnrollmentResponse;
 import com.example.project.entity.Course;
 import com.example.project.entity.Enrollment;
+import com.example.project.entity.Role;
 import com.example.project.entity.User;
 import com.example.project.repository.CourseRepository;
 import com.example.project.repository.EnrollmentRepository;
@@ -28,6 +29,9 @@ public class EnrollmentService {
                 userRepository.findById(
                                 request.getStudentId())
                         .orElseThrow();
+        if (student.getRole() != Role.STUDENT) {
+            throw new RuntimeException("Only students can enroll");
+        }
         //Tìm kiếm khóa học
         Course course =
                 courseRepository.findById(
@@ -37,7 +41,8 @@ public class EnrollmentService {
         if(enrollmentRepository
                 .existsByStudentAndCourse(
                         student,
-                        course)){
+                        course)
+        ){
 
             throw new RuntimeException(
                     "Already enrolled");

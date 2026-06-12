@@ -5,8 +5,11 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import io.jsonwebtoken.security.Keys;
+import java.security.Key;
 
 import java.util.Date;
+import java.util.Map;
 
 @Service
 public class JwtService {
@@ -20,10 +23,15 @@ public class JwtService {
     @Value("${jwt.refresh-expiration}")
     private long refreshExpiration;
 
+    private Key getSignKey() {
+        return Keys.hmacShaKeyFor(
+                secret.getBytes());
+    }
     public String generateAccessToken(
             String email){
 
         return Jwts.builder()
+                .setClaims(Map.of("type", "access"))
                 .setSubject(email)
                 .setIssuedAt(new Date())
                 .setExpiration(
@@ -31,8 +39,8 @@ public class JwtService {
                                 System.currentTimeMillis()
                                         + expiration))
                 .signWith(
-                        SignatureAlgorithm.HS256,
-                        secret)
+                        getSignKey(),
+                        SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -40,6 +48,7 @@ public class JwtService {
             String email){
 
         return Jwts.builder()
+                .setClaims(Map.of("type", "refresh"))
                 .setSubject(email)
                 .setIssuedAt(new Date())
                 .setExpiration(
@@ -47,19 +56,31 @@ public class JwtService {
                                 System.currentTimeMillis()
                                         + refreshExpiration))
                 .signWith(
-                        SignatureAlgorithm.HS256,
-                        secret)
+                        getSignKey(),
+                        SignatureAlgorithm.HS256)
                 .compact();
     }
 
     public String extractEmail(
             String token){
 
-        Claims claims = Jwts.parser()
-                .setSigningKey(secret)
+        return extractClaims(token).getSubject();
+    }
+
+    public String extractTokenType(String token) {
+        Object type = extractClaims(token).get("type");
+        return type == null ? null : type.toString();
+    }
+
+    public boolean isTokenType(String token, String expectedType) {
+        return expectedType.equals(extractTokenType(token));
+    }
+
+    public Claims extractClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSignKey())
+                .build()
                 .parseClaimsJws(token)
                 .getBody();
-
-        return claims.getSubject();
     }
 }

@@ -1,6 +1,8 @@
 package com.example.project.controller;
 
+import com.example.project.dto.request.AdminUserRequest;
 import com.example.project.dto.request.ChangePasswordRequest;
+import com.example.project.dto.request.UpdateUserRequest;
 import com.example.project.dto.response.UserResponse;
 import com.example.project.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,18 @@ public class UserController {
             @RequestParam String keyword){
 
         return userService.searchUser(keyword);
+    }
+
+    @PostMapping
+    public UserResponse createUser(@RequestBody AdminUserRequest request) {
+        return userService.createUser(request);
+    }
+
+    @PutMapping("/{id}")
+    public UserResponse updateUser(
+            @PathVariable Long id,
+            @RequestBody UpdateUserRequest request) {
+        return userService.updateUser(id, request);
     }
 
     @DeleteMapping("/{id}")

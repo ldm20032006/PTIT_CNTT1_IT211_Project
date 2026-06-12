@@ -24,9 +24,14 @@ public class SubmissionService {
     public SubmissionResponse submit(
             SubmissionRequest request){
 
+        if ((request.getGithubUrl() == null || request.getGithubUrl().isBlank())
+                && (request.getFileUrl() == null || request.getFileUrl().isBlank())) {
+            throw new RuntimeException("Github URL or file URL is required");
+        }
+
         User student = userRepository
                 .findById(request.getStudentId())
-                .orElseThrow();
+                        .orElseThrow();
 
         Course course = courseRepository
                 .findById(request.getCourseId())
