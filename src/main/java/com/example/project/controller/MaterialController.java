@@ -19,6 +19,9 @@ public class MaterialController {
 
     @PostMapping
     public Material create(@RequestBody MaterialRequest request) {
+        if (request.getCourseId() == null) {
+            throw new RuntimeException("Course is required");
+        }
         return materialRepository.save(
                 Material.builder()
                         .title(request.getTitle())
@@ -32,5 +35,10 @@ public class MaterialController {
     @GetMapping
     public List<Material> getAll() {
         return materialRepository.findAll();
+    }
+
+    @GetMapping("/course/{courseId}")
+    public List<Material> getByCourse(@PathVariable Long courseId) {
+        return materialRepository.findByCourseId(courseId);
     }
 }

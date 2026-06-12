@@ -29,4 +29,7 @@ public class Submission {
 
     @ManyToOne
     private Course course;
+
+    @ManyToOne
+    private Assignment assignment;
 }

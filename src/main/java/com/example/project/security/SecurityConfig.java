@@ -29,8 +29,13 @@ public class SecurityConfig {
                                 "/api/v1/auth/reset-password"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/courses/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assignments/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/grades/me").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/enrollments/**", "/api/v1/submissions/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/grades/**", "/api/v1/materials/**").hasAnyRole("LECTURER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assignments/**").hasAnyRole("LECTURER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/assignments/**").hasAnyRole("LECTURER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/assignments/**").hasAnyRole("LECTURER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/courses/**").hasAnyRole("LECTURER", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/courses/**").hasAnyRole("LECTURER", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/courses/**").hasAnyRole("LECTURER", "ADMIN")

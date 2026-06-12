@@ -4,6 +4,7 @@ import com.example.project.dto.request.SubmissionRequest;
 import com.example.project.dto.response.SubmissionResponse;
 import com.example.project.service.SubmissionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,9 +16,11 @@ public class SubmissionController {
 
     @PostMapping
     public SubmissionResponse submit(
-            @RequestBody SubmissionRequest request){
+            @RequestBody SubmissionRequest request,
+            Authentication authentication){
 
         return submissionService.submit(
-                request);
+                request,
+                authentication.getName());
     }
 }
