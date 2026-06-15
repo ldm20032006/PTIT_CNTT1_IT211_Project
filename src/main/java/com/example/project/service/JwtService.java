@@ -83,4 +83,8 @@ public class JwtService {
                 .parseClaimsJws(token)
                 .getBody();
     }
+
+    public Date extractExpiration(String token) {
+        return extractClaims(token).getExpiration();
+    }
 }

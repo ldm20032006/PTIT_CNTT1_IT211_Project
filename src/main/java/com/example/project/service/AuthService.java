@@ -4,8 +4,6 @@ import com.example.project.dto.request.LoginRequest;
 import com.example.project.dto.request.ResetPasswordRequest;
 import com.example.project.dto.response.LoginResponse;
 import com.example.project.entity.User;
-import com.example.project.entity.TokenBlacklist;
-import com.example.project.repository.TokenBlacklistRepository;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +17,7 @@ import java.util.UUID;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final TokenBlacklistRepository tokenBlacklistRepository;
+    private final TokenBlacklistService tokenBlacklistService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
@@ -58,7 +56,6 @@ public class AuthService {
                 .refreshToken(refreshToken)
                 .build();
     }
-// Đăng xuất bằng cách invalid token (cách đơn giản là lưu token vào blacklist)
     public void logout(String token){
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
@@ -66,21 +63,15 @@ public class AuthService {
         if (token == null || token.isBlank()) {
             throw new RuntimeException("Token is required");
         }
-        if (!tokenBlacklistRepository.existsByToken(token)) {
-            tokenBlacklistRepository.save(
-                    TokenBlacklist.builder()
-                            .token(token)
-                            .build()
-            );
+        if (!tokenBlacklistService.isBlacklisted(token)) {
+            tokenBlacklistService.blacklist(token);
         }
     }
 
-
-// Làm mới access token bằng refresh token
     public LoginResponse refreshToken(
             String refreshToken){
 
-        if (tokenBlacklistRepository.existsByToken(refreshToken)) {
+        if (tokenBlacklistService.isBlacklisted(refreshToken)) {
             throw new RuntimeException("Refresh token revoked");
         }
         if (!jwtService.isTokenType(refreshToken, "refresh")) {
@@ -104,11 +95,7 @@ public class AuthService {
                 jwtService.generateRefreshToken(
                         user.getEmail());
 
-        tokenBlacklistRepository.save(
-                TokenBlacklist.builder()
-                        .token(refreshToken)
-                        .build()
-        );
+        tokenBlacklistService.blacklist(refreshToken);
 
         return LoginResponse.builder()
                 .accessToken(newAccessToken)
@@ -130,17 +117,17 @@ public class AuthService {
     public void resetPassword(ResetPasswordRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
+// Kiểm tra token hợp lệ và chưa hết hạn
         if (user.getResetPasswordToken() == null
                 || !user.getResetPasswordToken().equals(request.getResetToken())) {
             throw new RuntimeException("Invalid reset token");
         }
-
+// Token chỉ có hiệu lực trong 30 phút
         if (user.getResetPasswordTokenExpiry() == null
                 || user.getResetPasswordTokenExpiry().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Reset token expired");
         }
-
+// Cập nhật mật khẩu mới và xóa token
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         user.setResetPasswordToken(null);
         user.setResetPasswordTokenExpiry(null);

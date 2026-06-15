@@ -1,11 +1,11 @@
 package com.example.project.controller;
 
-import com.example.project.dto.request.MaterialRequest;
 import com.example.project.entity.Material;
-import com.example.project.repository.CourseRepository;
-import com.example.project.repository.MaterialRepository;
+import com.example.project.service.MaterialService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -14,31 +14,23 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MaterialController {
 
-    private final MaterialRepository materialRepository;
-    private final CourseRepository courseRepository;
+    private final MaterialService materialService;
 
-    @PostMapping
-    public Material create(@RequestBody MaterialRequest request) {
-        if (request.getCourseId() == null) {
-            throw new RuntimeException("Course is required");
-        }
-        return materialRepository.save(
-                Material.builder()
-                        .title(request.getTitle())
-                        .fileUrl(request.getFileUrl())
-                        .course(courseRepository.findById(request.getCourseId())
-                                .orElseThrow(() -> new RuntimeException("Course not found")))
-                        .build()
-        );
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Material create(
+            @RequestParam String title,
+            @RequestParam Long courseId,
+            @RequestPart("file") MultipartFile file) {
+        return materialService.create(title, courseId, file);
     }
 
     @GetMapping
     public List<Material> getAll() {
-        return materialRepository.findAll();
+        return materialService.getAll();
     }
 
     @GetMapping("/course/{courseId}")
     public List<Material> getByCourse(@PathVariable Long courseId) {
-        return materialRepository.findByCourseId(courseId);
+        return materialService.getByCourse(courseId);
     }
 }
