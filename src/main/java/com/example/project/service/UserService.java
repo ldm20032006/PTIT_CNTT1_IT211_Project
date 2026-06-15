@@ -36,8 +36,8 @@ public class UserService {
                 .active(true)
                 .build();
 
-        userRepository.save(user);
-        return UserResponse.from(user);
+        User saved = userRepository.save(user);
+        return UserResponse.from(saved);
     }
 
     public UserResponse createUser(AdminUserRequest request) {
@@ -56,8 +56,8 @@ public class UserService {
                 .active(request.getActive() == null || request.getActive())
                 .build();
 
-        userRepository.save(user);
-        return UserResponse.from(user);
+        User saved = userRepository.save(user);
+        return UserResponse.from(saved);
     }
 
     public Page<UserResponse> getAllUsers(int page, int size) {
