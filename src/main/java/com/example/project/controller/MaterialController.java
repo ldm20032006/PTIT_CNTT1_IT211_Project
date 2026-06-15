@@ -1,9 +1,12 @@
 package com.example.project.controller;
 
 import com.example.project.entity.Material;
+import com.example.project.dto.response.ApiResponse;
 import com.example.project.service.MaterialService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,20 +20,21 @@ public class MaterialController {
     private final MaterialService materialService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Material create(
+    public ResponseEntity<ApiResponse<Material>> create(
             @RequestParam String title,
             @RequestParam Long courseId,
             @RequestPart("file") MultipartFile file) {
-        return materialService.create(title, courseId, file);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Created successfully", materialService.create(title, courseId, file)));
     }
 
     @GetMapping
-    public List<Material> getAll() {
-        return materialService.getAll();
+    public ResponseEntity<ApiResponse<List<Material>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success("Success", materialService.getAll()));
     }
 
     @GetMapping("/course/{courseId}")
-    public List<Material> getByCourse(@PathVariable Long courseId) {
-        return materialService.getByCourse(courseId);
+    public ResponseEntity<ApiResponse<List<Material>>> getByCourse(@PathVariable Long courseId) {
+        return ResponseEntity.ok(ApiResponse.success("Success", materialService.getByCourse(courseId)));
     }
 }

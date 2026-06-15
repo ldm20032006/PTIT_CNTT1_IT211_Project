@@ -96,6 +96,19 @@ class UserServiceTest {
     }
 
     @Test
+    void createUserShouldRequireRole() {
+        AdminUserRequest request = new AdminUserRequest();
+        request.setFullName("Lecturer One");
+        request.setEmail("lecturer@example.com");
+        request.setPassword("secret12");
+
+        when(userRepository.existsByEmail("lecturer@example.com")).thenReturn(false);
+
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> userService.createUser(request));
+        assertEquals("Role is required", ex.getMessage());
+    }
+
+    @Test
     void getAllUsersShouldMapPageContent() {
         User user = User.builder()
                 .id(1L)

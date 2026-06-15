@@ -44,12 +44,15 @@ public class UserService {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
+        if (request.getRole() == null) {
+            throw new RuntimeException("Role is required");
+        }
 
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole() == null ? Role.STUDENT : request.getRole())
+                .role(request.getRole())
                 .active(request.getActive() == null || request.getActive())
                 .build();
 

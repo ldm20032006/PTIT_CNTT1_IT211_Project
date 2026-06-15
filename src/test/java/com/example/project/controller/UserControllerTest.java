@@ -3,6 +3,7 @@ package com.example.project.controller;
 import com.example.project.dto.request.AdminUserRequest;
 import com.example.project.dto.request.ChangePasswordRequest;
 import com.example.project.dto.request.UpdateUserRequest;
+import com.example.project.dto.response.ApiResponse;
 import com.example.project.dto.response.UserResponse;
 import com.example.project.entity.Role;
 import com.example.project.service.UserService;
@@ -14,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.data.domain.Page;
@@ -24,12 +26,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -64,8 +65,8 @@ class UserControllerTest {
         Page<UserResponse> page = new PageImpl<>(List.of(response));
         when(userService.getAllUsers(0, 5)).thenReturn(page);
 
-        Page<UserResponse> result = userController.getAllUsers(0, 5);
-        assertSame(page, result);
+        ResponseEntity<ApiResponse<Page<UserResponse>>> result = userController.getAllUsers(0, 5);
+        assertEquals(page, result.getBody().getData());
         verify(userService).getAllUsers(0, 5);
     }
 
@@ -82,7 +83,8 @@ class UserControllerTest {
 
         mockMvc.perform(get("/api/v1/users/search").param("keyword", "bob"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].fullName").value("Bob Smith"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data[0].fullName").value("Bob Smith"));
     }
 
     @Test
@@ -106,8 +108,9 @@ class UserControllerTest {
         mockMvc.perform(post("/api/v1/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("lecturer@example.com"));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.email").value("lecturer@example.com"));
     }
 
     @Test
@@ -131,14 +134,14 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("new@example.com"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.email").value("new@example.com"));
     }
 
     @Test
     void shouldDeleteUser() throws Exception {
         mockMvc.perform(delete("/api/v1/users/5"))
-                .andExpect(status().isOk())
-                .andExpect(content().json("\"Delete success\""));
+                .andExpect(status().isNoContent());
 
         verify(userService).deleteUser(5L);
     }
@@ -154,7 +157,7 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(content().json("\"Password changed\""));
+                .andExpect(jsonPath("$.success").value(true));
 
         verify(userService).changePassword(any(ChangePasswordRequest.class));
     }

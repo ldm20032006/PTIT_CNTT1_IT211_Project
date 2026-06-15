@@ -55,7 +55,7 @@ class MaterialControllerTest {
                 .param("courseId", "1");
 
         mockMvc.perform(request)
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         ArgumentCaptor<String> titleCaptor = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Long> courseCaptor = ArgumentCaptor.forClass(Long.class);

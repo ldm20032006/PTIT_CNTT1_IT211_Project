@@ -13,26 +13,36 @@ import com.example.project.repository.SubmissionRepository;
 import com.example.project.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
 public class SubmissionService {
 
+    private static final long MAX_FILE_SIZE_BYTES = 15L * 1024 * 1024;
+
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
     private final AssignmentRepository assignmentRepository;
     private final SubmissionRepository submissionRepository;
+    private final SubmissionFileStorageService fileStorageService;
 
     public SubmissionResponse submit(
             SubmissionRequest request,
+            MultipartFile file,
             String studentEmail){
 
-        if ((request.getGithubUrl() == null || request.getGithubUrl().isBlank())
-                && (request.getFileUrl() == null || request.getFileUrl().isBlank())) {
-            throw new RuntimeException("Github URL or file URL is required");
+        if (file == null || file.isEmpty()) {
+            throw new RuntimeException("File is required");
         }
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new RuntimeException("File size must be 15MB or smaller");
+        }
+
+        validateSubmissionFile(file);
 
         User student = userRepository.findByEmail(studentEmail)
                 .orElseThrow(() -> new RuntimeException("Student not found"));
@@ -57,15 +67,14 @@ public class SubmissionService {
                     .orElseThrow(() -> new RuntimeException("Course not found"));
         }
 
+        String fileUrl = fileStorageService.upload(file);
+
         Submission submission =
                 Submission.builder()
                         .student(student)
                         .course(course)
                         .assignment(assignment)
-                        .githubUrl(
-                                request.getGithubUrl())
-                        .fileUrl(
-                                request.getFileUrl())
+                        .fileUrl(fileUrl)
                         .submittedAt(
                                 java.time.LocalDateTime.now())
                         .build();
@@ -75,4 +84,17 @@ public class SubmissionService {
         return SubmissionResponse.from(
                 submission);
     }
+
+    private void validateSubmissionFile(MultipartFile file) {
+        String originalName = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        String lowerName = originalName.toLowerCase(Locale.ROOT);
+        boolean allowedExtension = lowerName.endsWith(".pdf")
+                || lowerName.endsWith(".doc")
+                || lowerName.endsWith(".docx");
+
+        if (!allowedExtension) {
+            throw new RuntimeException("Only PDF, DOC, or DOCX files are allowed");
+        }
+    }
+
 }

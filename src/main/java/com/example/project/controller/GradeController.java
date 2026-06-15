@@ -1,11 +1,13 @@
 package com.example.project.controller;
 
 import com.example.project.dto.request.GradeRequest;
+import com.example.project.dto.response.ApiResponse;
 import com.example.project.dto.response.GradeResponse;
 import com.example.project.entity.Grade;
 import com.example.project.service.GradeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,14 +20,14 @@ public class GradeController {
     private final GradeService gradeService;
 
     @PostMapping
-    public Grade grade(
+    public ResponseEntity<ApiResponse<Grade>> grade(
             @RequestBody GradeRequest request){
 
-        return gradeService.grade(request);
+        return ResponseEntity.ok(ApiResponse.success("Graded successfully", gradeService.grade(request)));
     }
 
     @GetMapping("/me")
-    public List<GradeResponse> myGrades(Authentication authentication) {
-        return gradeService.getMyGrades(authentication.getName());
+    public ResponseEntity<ApiResponse<List<GradeResponse>>> myGrades(Authentication authentication) {
+        return ResponseEntity.ok(ApiResponse.success("Success", gradeService.getMyGrades(authentication.getName())));
     }
 }

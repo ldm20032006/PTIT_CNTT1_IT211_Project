@@ -18,8 +18,6 @@ public class Submission {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String githubUrl;
-
     private String fileUrl;
 
     private LocalDateTime submittedAt;

@@ -12,7 +12,6 @@ public class SubmissionResponse {
     private String studentName;
     private String courseName;
     private String assignmentTitle;
-    private String githubUrl;
     private String fileUrl;
 
     public static SubmissionResponse from(Submission submission) {
@@ -21,7 +20,6 @@ public class SubmissionResponse {
                 .studentName(submission.getStudent().getFullName())
                 .courseName(submission.getCourse() == null ? null : submission.getCourse().getCourseName())
                 .assignmentTitle(submission.getAssignment() == null ? null : submission.getAssignment().getTitle())
-                .githubUrl(submission.getGithubUrl())
                 .fileUrl(submission.getFileUrl())
                 .build();
     }

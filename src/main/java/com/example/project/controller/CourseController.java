@@ -2,10 +2,13 @@ package com.example.project.controller;
 
 import com.example.project.dto.request.CourseRequest;
 import com.example.project.dto.request.CourseUpdateRequest;
+import com.example.project.dto.response.ApiResponse;
 import com.example.project.dto.response.CourseResponse;
 import com.example.project.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,35 +19,36 @@ public class CourseController {
     private final CourseService courseService;
 
     @PostMapping
-    public CourseResponse create(
+    public ResponseEntity<ApiResponse<CourseResponse>> create(
             @RequestBody CourseRequest request){
 
-        return courseService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Created successfully", courseService.create(request)));
     }
 
     @GetMapping
-    public Page<CourseResponse> getAll(
+    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(required = false) String keyword){
 
         if (keyword != null && !keyword.isBlank()) {
-            return courseService.search(keyword, page, size);
+            return ResponseEntity.ok(ApiResponse.success("Success", courseService.search(keyword, page, size)));
         }
 
-        return courseService.getAll(page, size);
+        return ResponseEntity.ok(ApiResponse.success("Success", courseService.getAll(page, size)));
     }
 
     @PutMapping("/{id}")
-    public CourseResponse update(
+    public ResponseEntity<ApiResponse<CourseResponse>> update(
             @PathVariable Long id,
             @RequestBody CourseUpdateRequest request) {
-        return courseService.update(id, request);
+        return ResponseEntity.ok(ApiResponse.success("Updated successfully", courseService.update(id, request)));
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         courseService.delete(id);
-        return "Delete success";
+        return ResponseEntity.noContent().build();
     }
 }
