@@ -5,6 +5,8 @@ import com.example.project.dto.request.ChangePasswordRequest;
 import com.example.project.dto.request.UpdateUserRequest;
 import com.example.project.dto.response.ApiResponse;
 import com.example.project.dto.response.UserResponse;
+import com.example.project.entity.User;
+import com.example.project.repository.UserRepository;
 import com.example.project.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

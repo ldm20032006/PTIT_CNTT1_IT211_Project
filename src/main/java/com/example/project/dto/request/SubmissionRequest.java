@@ -8,4 +8,5 @@ public class SubmissionRequest {
     private Long studentId;
     private Long courseId;
     private Long assignmentId;
+    private String githubUrl;
 }
